@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="theme-color" content="#fff7ed">
+  <title>VomApp — מאגר האירועים</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="apple-touch-icon" href="assets/icon-192.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+  <!-- HEADER -->
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="header-logo">
+        <span class="logo-emoji">🤢</span>
+        <div>
+          <h1 class="logo-title">VomApp</h1>
+          <p class="logo-sub">מאגר האירועים הרשמי</p>
+        </div>
+      </div>
+      <button class="header-btn" onclick="showView('log')">+ אירוע חדש</button>
+    </div>
+  </header>
+
+  <!-- NAV TABS -->
+  <nav class="tab-bar">
+    <button class="tab active" onclick="switchTab('feed', this)">📋 יומן</button>
+    <button class="tab" onclick="switchTab('log', this)">➕ תיעוד</button>
+    <button class="tab" onclick="switchTab('stats', this)">📊 סטטיסטיקות</button>
+  </nav>
+
+  <main class="main-content">
+
+    <!-- FEED VIEW -->
+    <section id="view-feed" class="view active">
+      <div class="feed-empty" id="feed-empty">
+        <span style="font-size:3rem">🕳️</span>
+        <p>עדיין אין תיעוד.<br>הגיע הזמן לפתוח את הספר.</p>
+      </div>
+      <div class="feed-list" id="feed-list"></div>
+    </section>
+
+    <!-- LOG VIEW -->
+    <section id="view-log" class="view">
+      <div class="form-card">
+        <h2 class="form-title">📝 תיעוד אירוע חדש</h2>
+
+        <div class="field">
+          <label>שם המעורב 🎯</label>
+          <input type="text" id="f-name" placeholder="שם מלא..." autocomplete="off" inputmode="text">
+        </div>
+
+        <div class="field-row">
+          <div class="field">
+            <label>מיקום 📍</label>
+            <select id="f-loc">
+              <option value="בר">🍺 בר</option>
+              <option value="בית">🏠 בית</option>
+              <option value="רחוב">🌃 רחוב</option>
+              <option value="רכב">🚗 רכב</option>
+              <option value="אחר">❓ אחר</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>גורם 🧪</label>
+            <select id="f-cause">
+              <option value="אלכוהול">🍾 אלכוהול</option>
+              <option value="אוכל">🌮 אוכל</option>
+              <option value="מחלה">🤒 מחלה</option>
+              <option value="תנועה">🚢 תנועה</option>
+              <option value="אחר">🤷 אחר</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="field">
+          <label>רמת חומרה 💥</label>
+          <div class="severity-picker" id="sev-picker">
+            <button class="sev-btn active" data-val="1" onclick="setSev(1,this)">1<br><span>קל</span></button>
+            <button class="sev-btn" data-val="2" onclick="setSev(2,this)">2<br><span>בינוני</span></button>
+            <button class="sev-btn" data-val="3" onclick="setSev(3,this)">3<br><span>חמור</span></button>
+            <button class="sev-btn" data-val="4" onclick="setSev(4,this)">4<br><span>קריטי</span></button>
+            <button class="sev-btn" data-val="5" onclick="setSev(5,this)">5<br><span>אגדי</span></button>
+          </div>
+        </div>
+
+        <div class="field">
+          <label>תיאור האירוע 🔬</label>
+          <textarea id="f-notes" rows="3" placeholder="מה בדיוק קרה? צבעים, מרקם, נסיבות..."></textarea>
+        </div>
+
+        <div class="field">
+          <label>עדים 👀</label>
+          <input type="text" id="f-witnesses" placeholder="שמות עדים, מופרדים בפסיק..." inputmode="text">
+        </div>
+
+        <div class="field">
+          <label>ראיות צילומיות 📸</label>
+          <div class="upload-area" id="upload-area" onclick="document.getElementById('f-photo').click()">
+            <span class="upload-icon">📷</span>
+            <p class="upload-text">לחץ לצילום / בחירת תמונה</p>
+            <p class="upload-sub">JPG, PNG עד 10MB</p>
+            <input type="file" id="f-photo" accept="image/*" capture="environment" style="display:none" onchange="handlePhoto(this)">
+          </div>
+          <div id="photo-preview" class="photo-preview hidden">
+            <img id="preview-img" src="" alt="ראיה">
+            <button class="remove-photo" onclick="removePhoto()">✕ הסר</button>
+          </div>
+        </div>
+
+        <div class="field">
+          <label>תאריך ושעה 🕐</label>
+          <input type="datetime-local" id="f-datetime">
+        </div>
+
+        <button class="submit-btn" onclick="submitLog()">
+          💾 שמור לארכיון
+        </button>
+        <div class="form-msg" id="form-msg"></div>
+      </div>
+    </section>
+
+    <!-- STATS VIEW -->
+    <section id="view-stats" class="view">
+      <div class="stats-grid" id="stats-grid">
+        <div class="stat-card">
+          <div class="stat-num" id="stat-total">0</div>
+          <div class="stat-label">סך אירועים</div>
+        </div>
+        <div class="stat-card orange">
+          <div class="stat-num" id="stat-completion">0%</div>
+          <div class="stat-label">השלמת הספר</div>
+        </div>
+        <div class="stat-card green">
+          <div class="stat-num" id="stat-people">0</div>
+          <div class="stat-label">מעורבים ייחודיים</div>
+        </div>
+        <div class="stat-card pink">
+          <div class="stat-num" id="stat-top">—</div>
+          <div class="stat-label">אלוף המאגר</div>
+        </div>
+      </div>
+
+      <div class="chart-card">
+        <h3>חלוקה לפי מיקום</h3>
+        <div id="loc-chart" class="bar-chart"></div>
+      </div>
+      <div class="chart-card">
+        <h3>חלוקה לפי גורם</h3>
+        <div id="cause-chart" class="bar-chart"></div>
+      </div>
+
+      <button class="danger-btn" onclick="clearAll()">🗑️ מחק הכל</button>
+    </section>
+
+  </main>
+
+  <!-- TOAST -->
+  <div class="toast" id="toast"></div>
+
+  <!-- MODAL: entry detail -->
+  <div class="modal-overlay" id="modal-overlay" onclick="closeModal()">
+    <div class="modal-card" onclick="event.stopPropagation()">
+      <button class="modal-close" onclick="closeModal()">✕</button>
+      <div id="modal-content"></div>
+    </div>
+  </div>
+
+  <script src="js/app.js"></script>
+  <script>
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.register("./sw.js");
+    }
+  </script>
+</body>
+</html>
